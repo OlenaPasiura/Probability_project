@@ -1,0 +1,6 @@
+# Дані — на спільному Google Диску, не в git
+data/
+*.csv
+*.csv.gz
+__pycache__/
+.venv/
