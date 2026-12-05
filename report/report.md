@@ -35,14 +35,15 @@ Every analysis is done separately for three time controls (Bullet, Blitz, Rapid)
 | | Bullet | Blitz | Rapid |
 |---|---:|---:|---:|
 | Games | 348,422 | 447,509 | 152,913 |
-| `n_moves`: mean (SD) | 32.4 (12.8) | 34.5 (15.7) | 32.8 (17.0) |
-| `n_moves`: median | 31 | 32 | 30 |
-| `n_moves`: skewness, excess kurtosis | 0.59, 1.07 | 0.70, 0.57 | 0.86, 0.86 |
+| Moves: mean (SD) | 32.4 (12.8) | 34.5 (15.7) | 32.8 (17.0) |
+| Moves: median | 31 | 32 | 30 |
+| Moves: skewness | 0.59 | 0.70 | 0.86 |
+| Moves: excess kurtosis | 1.07 | 0.57 | 0.86 |
 | Average rating: mean (SD) | 1766 (396) | 1612 (355) | 1477 (355) |
-| \|rating difference\|: median | 31 | 29 | 35 |
+| Rating gap: median | 31 | 29 | 35 |
 | Draws | 2.6% | 4.0% | 4.5% |
 | Lost on time | 54.0% | 24.3% | 11.3% |
-| Mean `score_white` | 0.515 | 0.519 | 0.519 |
+| White's mean score | 0.515 | 0.519 | 0.519 |
 
 **What the exploration showed** (Figure 1, Table 2, notebook Section 2):
 
