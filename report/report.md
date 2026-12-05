@@ -36,7 +36,8 @@ Every analysis is done separately for three time controls (Bullet, Blitz, Rapid)
 |---|---:|---:|---:|
 | Games | 348,422 | 447,509 | 152,913 |
 | `n_moves`: mean (SD) | 32.4 (12.8) | 34.5 (15.7) | 32.8 (17.0) |
-| `n_moves`: median, skewness | 31, 0.59 | 32, 0.70 | 30, 0.86 |
+| `n_moves`: median | 31 | 32 | 30 |
+| `n_moves`: skewness, excess kurtosis | 0.59, 1.07 | 0.70, 0.57 | 0.86, 0.86 |
 | Average rating: mean (SD) | 1766 (396) | 1612 (355) | 1477 (355) |
 | \|rating difference\|: median | 31 | 29 | 35 |
 | Draws | 2.6% | 4.0% | 4.5% |
@@ -45,7 +46,7 @@ Every analysis is done separately for three time controls (Bullet, Blitz, Rapid)
 
 **What the exploration showed** (Figure 1, Table 2, notebook Section 2):
 
-- Game length is right-skewed (a long tail of 60–100-move games), so it is not normally distributed. With more than 150,000 games per mode, the sample means and regression slopes are still approximately normal. A simulation in the notebook (2,000 samples of only 100 games) already gives a standardised mean that a Kolmogorov–Smirnov test cannot tell apart from N(0, 1).
+- Game length is right-skewed (skewness 0.6–0.9: a long tail of 60–100-move games, mean above median) and has somewhat heavier tails than a normal distribution (positive excess kurtosis), so it is not normally distributed. With more than 150,000 games per mode, the sample means and regression slopes are still approximately normal. A simulation in the notebook (2,000 samples of only 100 games) already gives a standardised mean that a Kolmogorov–Smirnov test cannot tell apart from N(0, 1).
 - Average rating and game length are positively correlated (r = 0.29, 0.17, 0.17). This motivated Hypothesis 1.
 - White scores above 0.5 in every mode, while the Elo formula with equal ratings predicts exactly 0.5. Most games are between nearly equal players (median gap of about 30 points), because Lichess pairs players by rating. This motivated Hypothesis 2.
 - The modes differ a lot: half of Bullet games end on time, compared with one Rapid game in nine. This is why every test is run per mode.
@@ -77,13 +78,13 @@ Linear regression fits Hypothesis 1 better than comparing two groups, for three 
 Conditions, and how we checked them:
 
 - *Linearity:* the residuals-versus-fitted plot shows no curve (Appendix, Figure A1).
-- *Constant variance:* not exactly true, so we use HC3 heteroskedasticity-robust standard errors (MacKinnon and White, 1985).
+- *Constant variance:* the spread of the residuals is not the same at all rating levels (heteroskedasticity). We therefore use HC3 robust standard errors, which remain valid without this assumption (MacKinnon and White, 1985).
 - *Normal residuals:* not true (right tail in the Q-Q plot), but with N > 150,000 the slope estimator is approximately normal by the CLT.
 - *Independent games:* discussed in Section 5.
 
 A second model adds the absolute rating difference and a time-forfeit indicator, to check that the rating effect is not caused by these factors.
 
-**Two-sample t-test (secondary, Hypothesis 1).** This test compares mean game length in the stronger and weaker halves of each mode. It uses pooled variance, with $T = (\bar X_{\text{high}}-\bar X_{\text{low}})/(s_p\sqrt{1/n_1+1/n_2}) \sim t_{n_1+n_2-2}$, and we reject if $|T| > 1.96$. The groups are almost equal in size and very large, so the test is robust to the non-normality and the moderate differences in variance.
+**Two-sample t-test (secondary check of Hypothesis 1).** Before choosing regression, our first plan was simply to compare two groups, and we keep this test as an independent check of the regression result. It splits each mode into a stronger and a weaker half at the median rating and compares their mean game lengths with a pooled-variance t-test: $T = (\overline{X}_{\text{high}}-\overline{X}_{\text{low}})/\big(s_p\sqrt{1/n_1+1/n_2}\big)$, which has a $t_{n_1+n_2-2}$ distribution under $H_0$. We reject $H_0$ if $|T| > 1.96$. The groups are almost equal in size and very large, so the test is robust to the non-normality and the moderate differences in variance.
 
 **Logistic regression with the Wald test (Hypothesis 2).** The outcome (White wins or loses) is binary, and its probability must stay between 0 and 1. A straight line cannot do that; the logistic S-curve can. Because the Elo formula is itself a logistic curve, Elo becomes one specific value of the model's parameters, and we can test it directly. The coefficients are estimated by maximum likelihood.
 
@@ -169,8 +170,8 @@ The study has several limitations:
 
 ## Final conclusions
 
-1. **Hypothesis 1 is supported.** In all three time controls, games between stronger players are longer: about +0.8–0.9 moves per 100 rating points, robust to controls and to stricter filters. Rating is a real but small factor in game length.
-2. **Hypothesis 2 is rejected.** The rating difference clearly predicts who is more likely to win, but the textbook Elo formula overstates the favourite's chances by up to 7–10 percentage points and ignores White's first-move advantage. A logistic model fitted to the data gives better forecasts on unseen games.
+1. **Hypothesis 1: we reject $H_0: \beta_1 = 0$, and the data support the hypothesis.** In all three time controls, games between stronger players are longer: about +0.8–0.9 moves per 100 rating points, robust to controls and to stricter filters. Rating is a real but small factor in game length.
+2. **Hypothesis 2: we reject $H_0$ (the Elo values of $\beta_0$ and $\beta_1$), so the data do not support the hypothesis.** The rating difference clearly predicts who is more likely to win, but the textbook Elo formula overstates the favourite's chances by up to 7–10 percentage points and ignores White's first-move advantage. A logistic model fitted to the data gives better forecasts on unseen games.
 
 Possible reasons for the flatter curve are the rating uncertainty that Glicko-2 tracks, ratings lagging behind players' current form, losses on time in fast games (Bullet has the flattest slope), and tournament "berserk", where the favourite voluntarily halves their own clock. Testing these explanations is left for future work.
 
