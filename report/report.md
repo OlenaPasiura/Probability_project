@@ -68,7 +68,7 @@ we test $H_0: \beta_1 = 0$ against $H_1: \beta_1 > 0$ in each mode. As a simpler
 $$P(\text{White wins}\mid d) = \frac{1}{1+e^{-(\beta_0+\beta_1 d)}},\qquad d = \text{white\_elo}-\text{black\_elo}.$$
 The Elo formula $E = 1/(1+10^{-d/400})$ is exactly this model with $\beta_0 = 0$ and $\beta_1 = \ln(10)/400 \approx 0.00576$. Hypothesis 2 therefore becomes two tests in each mode: $H_0: \beta_1 = 0.00576$ against $H_1: \beta_1 \neq 0.00576$, and $H_0: \beta_0 = 0$ against $H_1: \beta_0 \neq 0$. As a secondary check, a one-sample z-test compares the mean of (actual score − Elo expected score) with 0.
 
-With 2 hypotheses × 3 modes we run 6 main tests at α = 0.05. A Bonferroni correction (α = 0.05/6 ≈ 0.008) changes none of the decisions below, because every p-value is below 10⁻⁵⁰.
+With 2 hypotheses × 3 modes we run 6 main tests at α = 0.05. A Bonferroni correction (α = 0.05/6 ≈ 0.008) changes none of the decisions below, because every p-value is below 10^−50^.
 
 # 4. Methods and why they fit our data
 
@@ -110,7 +110,7 @@ Conditions: the outcome is binary (draws, 2.6–4.5% of games, are dropped in th
 | $\hat\beta_1$ (moves per rating point) | 0.00927 | 0.00769 | 0.00836 |
 | 95% CI for $\beta_1$ | [0.00917, 0.00938] | [0.00757, 0.00782] | [0.00812, 0.00860] |
 | Extra moves per +100 rating | +0.93 | +0.77 | +0.84 |
-| T (one-sided p) | 172.6 (< 10⁻³⁰⁰) | 118.0 (< 10⁻³⁰⁰) | 68.1 (< 10⁻³⁰⁰) |
+| T (one-sided p) | 172.6 (< 10^−300^) | 118.0 (< 10^−300^) | 68.1 (< 10^−300^) |
 | $R^2$ | 0.082 | 0.030 | 0.030 |
 | $\hat\beta_1$ with controls (model 2) | 0.01014 | 0.00764 | 0.00837 |
 | Stronger − weaker half, mean moves | +5.7 | +4.3 | +5.0 |
@@ -138,7 +138,7 @@ The effect is real but modest. A pair rated 1000 points higher plays about 8–9
 | Test Brier: model / Elo | 0.2435 / 0.2445 | 0.2435 / 0.2446 | 0.2433 / 0.2445 |
 | Test ROC-AUC (both) | 0.577 | 0.572 | 0.578 |
 
-We **reject both $H_0: \beta_1 = 0.00576$ and $H_0: \beta_0 = 0$** in every mode: |z| ≥ 15, p < 10⁻⁵⁰, and the Elo values lie far outside the confidence intervals. Keeping draws as 0.5 gives slightly smaller slopes (0.0037–0.0038), and the conclusion is the same. The direct check agrees: White scores 0.014–0.019 more than Elo predicts, and the higher-rated player scores 0.022–0.026 less.
+We **reject both $H_0: \beta_1 = 0.00576$ and $H_0: \beta_0 = 0$** in every mode: |z| ≥ 15, p < 10^−50^, and the Elo values lie far outside the confidence intervals. Keeping draws as 0.5 gives slightly smaller slopes (0.0037–0.0038), and the conclusion is the same. The direct check agrees: White scores 0.014–0.019 more than Elo predicts, and the higher-rated player scores 0.022–0.026 less.
 
 With almost a million games, even tiny deviations would be significant, so the size of the deviation matters more than the p-value. Here the deviation is large enough to matter in practice:
 
