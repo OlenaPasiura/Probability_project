@@ -93,6 +93,8 @@ For large samples, the maximum-likelihood estimate is approximately normal, so t
 
 Conditions: the outcome is binary (draws, 2.6–4.5% of games, are dropped in the main model and kept as 0.5 in a check), the observations are independent (Section 5), and the log-odds are linear in $d$. The binned win rates in Figure 3 follow the fitted curve closely, which supports the last condition.
 
+**One-sample z-test (secondary check of Hypothesis 2).** This was our first plan in the intermediate report: compare each game's real result with the Elo expected score and check that the difference is zero on average. For the differences $D_i$ = actual score − Elo expected score, $H_0: \mu_D = 0$ against $H_1: \mu_D \neq 0$, with $Z = \overline{D}/(s_D/\sqrt{n})$, which is approximately N(0, 1) under $H_0$ by the central limit theorem (n > 150 000). We reject $H_0$ if $|Z| > 1.96$. We run it twice: from White's side and from the higher-rated player's side. We keep it only as a check because one average mixes two different errors: White's advantage and a wrong slope can partly cancel each other. The logistic model separates them into $\beta_0$ and $\beta_1$.
+
 **Out-of-sample comparison.** Each mode is split at random into 70% training and 30% test games (seed 42). On the test games we compare the fitted model with the fixed Elo formula using three measures:
 
 - **log-loss**, the average of −ln(probability given to the actual result), which strongly penalises confident wrong forecasts;
@@ -138,7 +140,7 @@ The effect is real but modest. A pair rated 1000 points higher plays about 8–9
 | Test Brier: model / Elo | 0.2435 / 0.2445 | 0.2435 / 0.2446 | 0.2433 / 0.2445 |
 | Test ROC-AUC (both) | 0.577 | 0.572 | 0.578 |
 
-We **reject both $H_0: \beta_1 = 0.00576$ and $H_0: \beta_0 = 0$** in every mode: |z| ≥ 15, p < 10^−50^, and the Elo values lie far outside the confidence intervals. Keeping draws as 0.5 gives slightly smaller slopes (0.0037–0.0038), and the conclusion is the same. The direct check agrees: White scores 0.014–0.019 more than Elo predicts, and the higher-rated player scores 0.022–0.026 less.
+We **reject both $H_0: \beta_1 = 0.00576$ and $H_0: \beta_0 = 0$** in every mode: |z| ≥ 15, p < 10^−50^, and the Elo values lie far outside the confidence intervals. Keeping draws as 0.5 gives slightly smaller slopes (0.0037–0.0038), and the conclusion is the same. The one-sample z-test agrees: White scores 0.014–0.019 more than Elo predicts (Z = 15.1 to 25.8), and the higher-rated player scores 0.022–0.026 less (Z = −21.3 to −29.9); $H_0: \mu_D = 0$ is rejected in every mode.
 
 With almost a million games, even tiny deviations would be significant, so the size of the deviation matters more than the p-value. Here the deviation is large enough to matter in practice:
 
