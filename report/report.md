@@ -72,7 +72,7 @@ With 2 hypotheses × 3 modes we run 6 main tests at α = 0.05. A Bonferroni corr
 
 # 4. Methods and why they fit our data
 
-**t-test for the OLS slope (Hypothesis 1).** The slope is estimated by ordinary least squares, and its significance is tested with $T = \hat\beta_1/\text{SE}(\hat\beta_1)$, which has a $t_{N-2}$ distribution under $H_0$ (practically N(0, 1) here). We reject $H_0$ if $T > t_{0.95,N-2} \approx 1.645$.
+**t-test for the OLS slope (Hypothesis 1).** The slope is estimated by ordinary least squares, and its significance is tested with $T = \hat\beta_1/\text{SE}(\hat\beta_1)$, which has a $t_{N-2}$ distribution under $H_0$ (practically N(0, 1) here). We reject $H_0$ if $T > t_{0.95,N-2} \approx 1.645$. The alternative is one-sided because the hypothesis states the direction (longer games) before seeing the data.
 
 Linear regression fits Hypothesis 1 better than comparing two groups, for three reasons. It uses the whole rating scale instead of two halves. It gives an interpretable rate (moves per 100 rating points). It can include control variables.
 
@@ -85,7 +85,7 @@ Conditions, and how we checked them:
 
 A second model adds the absolute rating difference and a time-forfeit indicator, to check that the rating effect is not caused by these factors.
 
-**Two-sample t-test (secondary check of Hypothesis 1).** Before choosing regression, our first plan was simply to compare two groups, and we keep this test as an independent check of the regression result. It splits each mode into a stronger and a weaker half at the median rating and compares their mean game lengths with a pooled-variance t-test: $T = (\overline{X}_{\text{high}}-\overline{X}_{\text{low}})/\big(s_p\sqrt{1/n_1+1/n_2}\big)$, which has a $t_{n_1+n_2-2}$ distribution under $H_0$. We reject $H_0$ if $|T| > 1.96$. The groups are almost equal in size and very large, so the test is robust to the non-normality and the moderate differences in variance.
+**Two-sample t-test (secondary check of Hypothesis 1).** Before choosing regression, our first plan was simply to compare two groups, and we keep this test as an independent check of the regression result. It splits each mode into a stronger and a weaker half at the median rating and compares their mean game lengths with a pooled-variance t-test: $T = (\overline{X}_{\text{high}}-\overline{X}_{\text{low}})/\big(s_p\sqrt{1/n_1+1/n_2}\big)$, which has a $t_{n_1+n_2-2}$ distribution under $H_0$. We reject $H_0$ if $|T| > 1.96$. Here we use a two-sided alternative, which is stricter: it does not assume the direction, so it is an independent check of the one-sided regression result. The groups are almost equal in size and very large, so the test is robust to the non-normality and the moderate differences in variance.
 
 **Logistic regression with the Wald test (Hypothesis 2).** The outcome (White wins or loses) is binary, and its probability must stay between 0 and 1. A straight line cannot do that; the logistic S-curve can. Because the Elo formula is itself a logistic curve, Elo becomes one specific value of the model's parameters, and we can test it directly. The coefficients are estimated by maximum likelihood.
 
@@ -93,9 +93,9 @@ For large samples, the maximum-likelihood estimate is approximately normal, so t
 
 Conditions: the outcome is binary (draws, 2.6–4.5% of games, are dropped in the main model and kept as 0.5 in a check), the observations are independent (Section 5), and the log-odds are linear in $d$. The binned win rates in Figure 3 follow the fitted curve closely, which supports the last condition.
 
-**One-sample z-test (secondary check of Hypothesis 2).** This was our first plan in the intermediate report: compare each game's real result with the Elo expected score and check that the difference is zero on average. For the differences $D_i$ = actual score − Elo expected score, $H_0: \mu_D = 0$ against $H_1: \mu_D \neq 0$, with $Z = \overline{D}/(s_D/\sqrt{n})$, which is approximately N(0, 1) under $H_0$ by the central limit theorem (n > 150 000). We reject $H_0$ if $|Z| > 1.96$. We run it twice: from White's side and from the higher-rated player's side. We keep it only as a check because one average mixes two different errors: White's advantage and a wrong slope can partly cancel each other. The logistic model separates them into $\beta_0$ and $\beta_1$.
+**One-sample z-test (secondary check of Hypothesis 2).** This was our first plan in the intermediate report: compare each game's real result with the Elo expected score and check that the difference is zero on average. For the differences $D_i$ = actual score − Elo expected score, $H_0: \mu_D = 0$ against $H_1: \mu_D \neq 0$, with $Z = \overline{D}/(s_D/\sqrt{n})$, which is approximately N(0, 1) under $H_0$ by the central limit theorem (n > 140,000 in every mode). We reject $H_0$ if $|Z| > 1.96$. We call it a z-test rather than a t-test on purpose: the statistic is the same, but the t-distribution is exact only for normal data, and $D_i$ is far from normal (it is bounded and takes a few clustered values). Our justification is the CLT, which gives N(0, 1). With this n the two tests are numerically identical anyway ($t_{0.975,\,n-1} = 1.960$). We run it twice: from White's side and from the higher-rated player's side. We keep it only as a check because one average mixes two different errors: White's advantage and a wrong slope can partly cancel each other. The logistic model separates them into $\beta_0$ and $\beta_1$.
 
-**Out-of-sample comparison.** Each mode is split at random into 70% training and 30% test games (seed 42). On the test games we compare the fitted model with the fixed Elo formula using three measures:
+**Out-of-sample comparison.** With almost a million games, the Wald test would reject Elo even for a tiny, useless deviation. So we also ask a practical question: does the fitted curve forecast *new* games better than Elo? Evaluating on games the model has not seen prevents it from winning only by fitting noise. Each mode is split at random into 70% training and 30% test games (seed 42). On the test games we compare the fitted model with the fixed Elo formula using three measures:
 
 - **log-loss**, the average of −ln(probability given to the actual result), which strongly penalises confident wrong forecasts;
 - **Brier score**, the mean squared error of the probability;
@@ -178,6 +178,18 @@ The study has several limitations:
 
 Possible reasons for the flatter curve are the rating uncertainty that Glicko-2 tracks, ratings lagging behind players' current form, losses on time in fast games (Bullet has the flattest slope), and tournament "berserk", where the favourite voluntarily halves their own clock. Testing these explanations is left for future work.
 
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Appendix
+
+All numbers and figures are reproduced in the accompanying notebook `analysis.ipynb` (cell outputs saved).
+
+![Figure A1. Residual diagnostics for the controlled OLS model: residuals against fitted values, histogram and normal Q-Q plot.](../figures/fig5_h1_residuals_3panel.png){width=85%}
+
+![Figure A2. Wald test for $H_0: \beta_1 = 0.00576$: null distribution, two-sided rejection region and observed z.](../figures/fig9_h2_wald_rejection_region.png){width=70%}
+
 # References
 
 1. Lichess open database: standard rated games, September 2026. https://database.lichess.org/
@@ -187,15 +199,3 @@ Possible reasons for the flatter curve are the rating uncertainty that Glicko-2 
 5. MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. *Journal of Econometrics*, 29(3), 305–325.
 6. Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). Wiley.
 7. Seabold, S., & Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference.*
-
-```{=openxml}
-<w:p><w:r><w:br w:type="page"/></w:r></w:p>
-```
-
-# Appendix
-
-All numbers and figures are reproduced in the accompanying notebook `analysis.ipynb` (cell outputs saved).
-
-![Figure A1. Residual diagnostics for the controlled OLS model: residuals against fitted values, histogram and normal Q-Q plot.](../figures/fig5_h1_residuals_3panel.png){width=100%}
-
-![Figure A2. Wald test for $H_0: \beta_1 = 0.00576$: null distribution, two-sided rejection region and observed z.](../figures/fig9_h2_wald_rejection_region.png){width=100%}
