@@ -68,17 +68,17 @@ we test $H_0: \beta_1 = 0$ against $H_1: \beta_1 > 0$ in each mode. As a simpler
 $$P(\text{White wins}\mid d) = \frac{1}{1+e^{-(\beta_0+\beta_1 d)}},\qquad d = \text{white\_elo}-\text{black\_elo}.$$
 The Elo formula $E = 1/(1+10^{-d/400})$ is exactly this model with $\beta_0 = 0$ and $\beta_1 = \ln(10)/400 \approx 0.00576$. Hypothesis 2 therefore becomes two tests in each mode: $H_0: \beta_1 = 0.00576$ against $H_1: \beta_1 \neq 0.00576$, and $H_0: \beta_0 = 0$ against $H_1: \beta_0 \neq 0$. As a secondary check, a one-sample z-test compares the mean of (actual score − Elo expected score) with 0.
 
-With 2 hypotheses × 3 modes we run 6 main tests at α = 0.05. A Bonferroni correction (α = 0.05/6 ≈ 0.008) changes none of the decisions below, because every p-value is below 10^−50^.
+The main analysis has 9 tests at α = 0.05: one for Hypothesis 1 and two for Hypothesis 2 in each of the three modes. A Bonferroni correction (α = 0.05/9 ≈ 0.0056) changes none of the decisions below, because every p-value is below 10^−50^.
 
 # 4. Methods and why they fit our data
 
-**t-test for the OLS slope (Hypothesis 1).** The slope is estimated by ordinary least squares, and its significance is tested with $T = \hat\beta_1/\text{SE}(\hat\beta_1)$, which has a $t_{N-2}$ distribution under $H_0$ (practically N(0, 1) here). We reject $H_0$ if $T > t_{0.95,N-2} \approx 1.645$. The alternative is one-sided because the hypothesis states the direction (longer games) before seeing the data.
+**t-test for the OLS slope (Hypothesis 1).** The slope is estimated by ordinary least squares, and its significance is tested with $T = \hat\beta_1/\text{SE}(\hat\beta_1)$, which is approximately $t_{N-2}$ under $H_0$. The distribution is not exact, because the residuals are not normal and we use robust standard errors (see below); it holds by the CLT, and with N > 150,000 $t_{N-2}$ is the same as N(0, 1). We reject $H_0$ if $T > t_{0.95,N-2} \approx 1.645$. The alternative is one-sided because the hypothesis states the direction (longer games) before seeing the data.
 
 Linear regression fits Hypothesis 1 better than comparing two groups, for three reasons. It uses the whole rating scale instead of two halves. It gives an interpretable rate (moves per 100 rating points). It can include control variables.
 
 Conditions, and how we checked them:
 
-- *Linearity:* the residuals-versus-fitted plot shows no curve (Appendix, Figure A1).
+- *Linearity:* the residuals-versus-fitted plot of the model with controls shows no curve (Appendix, Figure A1).
 - *Constant variance:* the spread of the residuals is not the same at all rating levels (heteroskedasticity). We therefore use HC3 robust standard errors, which remain valid without this assumption (MacKinnon and White, 1985).
 - *Normal residuals:* not true (right tail in the Q-Q plot), but with N > 150,000 the slope estimator is approximately normal by the CLT.
 - *Independent games:* discussed in Section 5.
@@ -93,7 +93,7 @@ For large samples, the maximum-likelihood estimate is approximately normal, so t
 
 Conditions: the outcome is binary (draws, 2.6–4.5% of games, are dropped in the main model and kept as 0.5 in a check), the observations are independent (Section 5), and the log-odds are linear in $d$. The binned win rates in Figure 3 follow the fitted curve closely, which supports the last condition.
 
-**One-sample z-test (secondary check of Hypothesis 2).** This was our first plan in the intermediate report: compare each game's real result with the Elo expected score and check that the difference is zero on average. For the differences $D_i$ = actual score − Elo expected score, $H_0: \mu_D = 0$ against $H_1: \mu_D \neq 0$, with $Z = \overline{D}/(s_D/\sqrt{n})$, which is approximately N(0, 1) under $H_0$ by the central limit theorem (n > 140,000 in every mode). We reject $H_0$ if $|Z| > 1.96$. We call it a z-test rather than a t-test on purpose: the statistic is the same, but the t-distribution is exact only for normal data, and $D_i$ is far from normal (it is bounded and takes a few clustered values). Our justification is the CLT, which gives N(0, 1). With this n the two tests are numerically identical anyway ($t_{0.975,\,n-1} = 1.960$). We run it twice: from White's side and from the higher-rated player's side. We keep it only as a check because one average mixes two different errors: White's advantage and a wrong slope can partly cancel each other. The logistic model separates them into $\beta_0$ and $\beta_1$.
+**One-sample z-test (secondary check of Hypothesis 2).** This was our first plan in the intermediate report: compare each game's real result with the Elo expected score and check that the difference is zero on average. For the differences $D_i$ = actual score − Elo expected score, $H_0: \mu_D = 0$ against $H_1: \mu_D \neq 0$, with $Z = \overline{D}/(s_D/\sqrt{n})$, which is approximately N(0, 1) under $H_0$ by the central limit theorem (n > 140,000 in every mode). We reject $H_0$ if $|Z| > 1.96$. This is the statistic of the usual one-sample t-test. As for the OLS slope, its distribution comes from the CLT, not from normal data ($D_i$ is bounded and far from normal), and at this n the t and N(0, 1) critical values are both 1.960. We write it as a z-test to match the Wald z-tests of Hypothesis 2. We run it twice: from White's side and from the higher-rated player's side. We keep it only as a check because one average mixes two different errors: White's advantage and a wrong slope can partly cancel each other. The logistic model separates them into $\beta_0$ and $\beta_1$.
 
 **Out-of-sample comparison.** With almost a million games, the Wald test would reject Elo even for a tiny, useless deviation. So we also ask a practical question: does the fitted curve forecast *new* games better than Elo? Evaluating on games the model has not seen prevents it from winning only by fitting noise. Each mode is split at random into 70% training and 30% test games (seed 42). On the test games we compare the fitted model with the fixed Elo formula using three measures:
 
@@ -166,7 +166,7 @@ Excluding inexperienced players or fresh accounts leaves both results essentiall
 
 The study has several limitations:
 
-- *The games are not independent.* The same player appears in many games, so the standard errors may be somewhat too small. Even if the true standard errors were twice as large, every |z| for Hypothesis 2 would still be at least 7.5, so the decisions would not change. Standard errors clustered by player are the natural next step.
+- *The games are not independent.* The same player appears in many games, so the standard errors may be somewhat too small. Even if the true standard errors were twice as large, every test statistic would stay far beyond the critical value (T ≥ 34 for Hypothesis 1, |z| ≥ 7.5 for Hypothesis 2), so the decisions would not change. Standard errors clustered by player are the natural next step.
 - *Time window.* The games come from the first hours of 1 September 2026, not from the whole month.
 - *Timing of the career counts.* The career game counts were taken from the API in November 2026, not on the day of play.
 - *Lichess does not use Elo.* Lichess uses Glicko-2, which also tracks each rating's uncertainty. Its expected-score formula is flatter when ratings are uncertain. Here the Elo formula serves as a benchmark, not as the system Lichess actually runs.
