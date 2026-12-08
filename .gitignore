@@ -4,3 +4,6 @@ data/
 *.csv.gz
 __pycache__/
 .venv/
+
+# Проміжний файл збірки звіту
+report/report.docx
