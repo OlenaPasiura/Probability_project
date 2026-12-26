@@ -1,36 +1,47 @@
-# Player Strength, Game Length and the Accuracy of Elo Forecasts in Online Chess
+# How well does Elo predict online chess games?
 
-Mini-research project for the course *Probability and Statistics*, Ukrainian Catholic University, autumn 2026.
+On Lichess, a player rated 200 points higher wins about **69%** of decisive blitz games. The Elo formula predicts **76%**. We analysed **948,844 rated games** to see where the formula goes wrong, and whether stronger players also play longer games.
 
-**Team:** Olena Pasiura, Olha Repeta, Vladyslav Tkachuk
+<p align="center">
+  <img src="figures/fig7_h2_sigmoid_comparison.png" width="95%" alt="White's real win rate, our fitted curve and the Elo curve, for Bullet, Blitz and Rapid">
+</p>
 
-We analyse **948,844 rated games** from the Lichess open database (September 2026) to answer two questions:
-
-1. **Do games between stronger players last longer?**
-2. **Does the Elo formula forecast game results correctly?**
-
-Every test is run separately for Bullet, Blitz and Rapid, because each time control has its own rating pool.
+*Dots: how often White really won. Solid line: our model. Red dashed line: the Elo formula.*
 
 📄 **[Final report (PDF)](report/report.pdf)** · 📓 **[Notebook with all outputs](analysis.ipynb)**
 
-## Key findings
+Team project by Olena Pasiura, Olha Repeta and Vladyslav Tkachuk for the course *Probability and Statistics*, Ukrainian Catholic University, autumn 2026.
 
-**Hypothesis 1: stronger players play longer games.** In an OLS regression of the number of moves on the average rating (HC3 robust standard errors), the slope is positive in every mode: about **+0.8 to +0.9 moves per 100 rating points** (T = 68 to 173). A median-split two-sample t-test agrees. The effect is real but small: rating explains only 3–8% of the variation in game length.
+## What we found
 
-**Hypothesis 2: the Elo formula is not calibrated on Lichess.** Elo's expected score is exactly a logistic model with β₀ = 0 and β₁ = ln(10)/400 ≈ 0.00576. Logistic regression on decisive games rejects both values in every mode (Wald |z| ≥ 15):
+**1. Elo is too confident in the favourite.** A rating gap is worth only about two thirds of what the formula assumes. Elo also ignores White's first-move advantage, which is worth about 16–20 rating points. Our model predicts new games slightly better than Elo.
+
+**2. Stronger players play longer games, but only a little.** Each extra 100 points of average rating adds about 0.8–0.9 moves. Rating explains only 3–8% of the variation in game length.
+
+Both results hold in Bullet, Blitz and Rapid, and also when we keep only more experienced players.
+
+<details>
+<summary><b>Statistical details</b></summary>
+
+**Elo forecast.** Elo's expected score is a logistic model with β₀ = 0 and β₁ = ln(10)/400 ≈ 0.00576. We fitted a logistic regression to decisive games and tested both values with Wald tests. Both are rejected in every mode (|z| ≥ 15).
 
 | | Bullet | Blitz | Rapid |
 |---|---:|---:|---:|
 | Fitted slope β₁ (Elo: 0.00576) | 0.00378 | 0.00394 | 0.00393 |
 | Slope as a share of Elo's | 66% | 68% | 68% |
 | White's advantage, in rating points | ≈ 16 | ≈ 20 | ≈ 20 |
-| Test log-loss: fitted model / Elo | 0.6793 / 0.6823 | 0.6792 / 0.6819 | 0.6790 / 0.6820 |
+| Log-loss on unseen games: our model / Elo | 0.6793 / 0.6823 | 0.6792 / 0.6819 | 0.6790 / 0.6820 |
 
-A rating gap is worth only about two thirds of what Elo assumes. For example, a 200-point favourite in Blitz wins about **69%** of decisive games, while Elo predicts **76%**. Elo also ignores White's first-move advantage. The fitted curve forecasts unseen games better (70/30 train/test split). The results hold under stricter filters (both players with ≥ 30 career games; no fresh accounts rated 1500).
+**Game length.** Linear regression of the number of moves on the average rating, with HC3 robust standard errors (T = 68 to 173). A two-sample t-test of stronger against weaker players agrees.
 
-<p align="center">
-  <img src="figures/fig7_h2_sigmoid_comparison.png" width="90%" alt="Binned win rate of White, fitted logistic curve and the Elo curve">
-</p>
+</details>
+
+## Limitations
+
+- The games come from the first hours of 1 September 2026, not from the whole month.
+- The same player can appear in many games, so the games are not fully independent.
+- Lichess uses Glicko-2 ratings, not Elo. Here the Elo formula is a benchmark, not the system Lichess runs.
+- We show that the Elo curve does not fit, but we did not test why.
 
 ## Repository structure
 
@@ -90,3 +101,5 @@ mv data/final/games_*.csv.gz data/
 | Olena Pasiura | Data loading, exploratory analysis, Hypothesis 1 (OLS regression, two-sample t-test) |
 | Olha Repeta | Hypothesis 2 (logistic regression, Wald tests, out-of-sample calibration) |
 | Vladyslav Tkachuk | Data pipeline and cleaning, robustness checks, final report |
+
+Parts of the code and the report were written with the help of Claude Code (Anthropic).
