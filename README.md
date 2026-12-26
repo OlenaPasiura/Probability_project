@@ -102,4 +102,4 @@ mv data/final/games_*.csv.gz data/
 | Olha Repeta | Hypothesis 2 (logistic regression, Wald tests, out-of-sample calibration) |
 | Vladyslav Tkachuk | Data pipeline and cleaning, robustness checks, final report |
 
-Parts of the code and the report were written with the help of Claude Code (Anthropic).
+Parts of the code and the report were written with the help of AI tools.
